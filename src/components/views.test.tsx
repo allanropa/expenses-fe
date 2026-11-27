@@ -149,6 +149,63 @@ it("can exclude recurring transactions from the spending chart", async () => {
   );
 });
 
+it("orders transactions by movement date before creation time", async () => {
+  const transaction = {
+    entry_type: "transaction",
+    transaction_type: "expense",
+    amount: "1",
+    currency: "COP",
+    original_amount: null,
+    original_currency: null,
+    account_id: 1,
+    card_id: null,
+    credit_purchase_id: null,
+    category_id: null,
+    category_ids: [],
+    destination_account_id: null,
+    payment_method: "debit",
+    notes: null,
+    status: "active",
+    is_recurring: false,
+    is_payment_component: false,
+    payment_component_type: null,
+    payment_component_id: null,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async (url: string) =>
+        new Response(
+          JSON.stringify(
+            url.includes("/api/transactions")
+              ? [
+                  {
+                    ...transaction,
+                    id: 1,
+                    description: "Registrado después",
+                    transaction_date: "2026-10-01",
+                    created_at: "2026-10-20T12:00:00",
+                  },
+                  {
+                    ...transaction,
+                    id: 2,
+                    description: "Fecha más reciente",
+                    transaction_date: "2026-10-10",
+                    created_at: "2026-10-10T12:00:00",
+                  },
+                ]
+              : [],
+          ),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    ),
+  );
+  renderView(<TransactionsView />);
+  const recent = await screen.findByText("Fecha más reciente");
+  const older = screen.getByText("Registrado después");
+  expect(recent.compareDocumentPosition(older) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it("orders recent movements by movement date before creation time", async () => {
   const entry = {
     entry_type: "transaction",

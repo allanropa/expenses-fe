@@ -78,8 +78,9 @@ export function TransactionsView() {
   const categoryList = categories.data ?? [];
   const list = transactions.data ?? [];
   const orderedList = [...list].sort((a, b) => {
+    const dateComparison = b.transaction_date.localeCompare(a.transaction_date);
     const createdComparison = (b.created_at ?? "").localeCompare(a.created_at ?? "");
-    return createdComparison || b.id - a.id;
+    return dateComparison || createdComparison || b.id - a.id;
   });
   const addModal = useModal();
   const detailModal = useModal();
