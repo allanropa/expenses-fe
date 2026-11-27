@@ -7,11 +7,12 @@ export type DashboardParams = {
   spending_method?: "debit" | "credit";
   spending_account_id?: string;
   spending_card_id?: string;
+  spending_include_recurring?: boolean;
 };
 
 export const dashboardApi = {
   get: (params?: DashboardParams) =>
     api<Dashboard>(
-      `/api/dashboard${params ? `?${new URLSearchParams(params as Record<string, string>)}` : ""}`,
+      `/api/dashboard${params ? `?${new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]))}` : ""}`,
     ),
 };

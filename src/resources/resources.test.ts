@@ -4,6 +4,7 @@ import { authApi } from "./auth";
 import { budgetsApi } from "./budgets";
 import { cardsApi } from "./cards";
 import { categoriesApi } from "./categories";
+import { dashboardApi } from "./dashboard";
 import { loansApi } from "./loans";
 import { settingsApi } from "./settings";
 import { transactionsApi } from "./transactions";
@@ -39,6 +40,17 @@ function headers(call: Call): Headers {
 }
 
 describe("resource modules send the same requests as the views did", () => {
+  it("passes the recurring filter to the dashboard endpoint", async () => {
+    await dashboardApi.get({
+      date_from: "2026-01-01",
+      date_to: "2026-01-31",
+      spending_include_recurring: false,
+    });
+    expect(only().url).toMatch(
+      /\/api\/dashboard\?date_from=2026-01-01&date_to=2026-01-31&spending_include_recurring=false$/,
+    );
+  });
+
   it("creates an account with the CSRF token and a JSON body", async () => {
     await accountsApi.create("tok", {
       name: "Caja",

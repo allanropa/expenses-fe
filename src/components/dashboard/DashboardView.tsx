@@ -117,6 +117,7 @@ function SpendingWidget({
 }) {
   const [method, setMethod] = useState<"all" | "debit" | "credit">("all");
   const [source, setSource] = useState("");
+  const [includeRecurring, setIncludeRecurring] = useState(true);
   const accounts = useAccounts();
   const archivedAccounts = useAccounts(true);
   const cards = useCards();
@@ -127,9 +128,10 @@ function SpendingWidget({
     ...(method !== "all" ? { spending_method: method } : {}),
     ...(source.startsWith("account:") ? { spending_account_id: source.slice(8) } : {}),
     ...(source.startsWith("card:") ? { spending_card_id: source.slice(5) } : {}),
+    spending_include_recurring: includeRecurring,
   };
-  const filtered = useDashboard(params, method !== "all" || source !== "");
-  const filteredActive = method !== "all" || source !== "";
+  const filteredActive = method !== "all" || source !== "" || !includeRecurring;
+  const filtered = useDashboard(params, filteredActive);
   const error =
     accounts.error ??
     archivedAccounts.error ??
@@ -173,6 +175,14 @@ function SpendingWidget({
                 </option>
               ))}
           </select>
+        </label>
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={includeRecurring}
+            onChange={(event) => setIncludeRecurring(event.target.checked)}
+          />
+          Incluir transacciones recurrentes
         </label>
       </div>
       <ErrorMessage error={error} />

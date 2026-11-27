@@ -127,6 +127,28 @@ it("filters the spending chart without changing the dashboard totals", async () 
   expect(screen.getByText("Consumo del periodo").parentElement?.textContent).toContain("30");
 });
 
+it("can exclude recurring transactions from the spending chart", async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      calls.push(url);
+      return new Response(JSON.stringify(emptyDashboard), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
+  );
+  renderView(<DashboardView />);
+  await screen.findByRole("heading", { level: 2, name: "Tu posición financiera" });
+
+  fireEvent.click(screen.getByLabelText("Incluir transacciones recurrentes"));
+
+  await waitFor(() =>
+    expect(calls.some((url) => url.includes("spending_include_recurring=false"))).toBe(true),
+  );
+});
+
 it("orders recent movements by movement date before creation time", async () => {
   const entry = {
     entry_type: "transaction",
