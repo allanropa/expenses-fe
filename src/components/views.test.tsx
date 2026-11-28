@@ -13,7 +13,6 @@ import { DashboardView } from "./dashboard/DashboardView";
 import { LoansView } from "./loans/LoansView";
 import { SettingsView } from "./settings/SettingsView";
 import { TransactionsView } from "./transactions/TransactionsView";
-import { RecurringPaymentsPanel } from "./transactions/RecurringPaymentsPanel";
 
 const session: Session = {
   user: { id: 1, email: "ana@example.com", display_name: "Ana" },
@@ -127,28 +126,6 @@ it("filters the spending chart without changing the dashboard totals", async () 
   expect(screen.getByText("Consumo del periodo").parentElement?.textContent).toContain("30");
 });
 
-it("can exclude recurring transactions from the spending chart", async () => {
-  const calls: string[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      calls.push(url);
-      return new Response(JSON.stringify(emptyDashboard), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }),
-  );
-  renderView(<DashboardView />);
-  await screen.findByRole("heading", { level: 2, name: "Tu posición financiera" });
-
-  fireEvent.click(screen.getByLabelText("Incluir transacciones recurrentes"));
-
-  await waitFor(() =>
-    expect(calls.some((url) => url.includes("spending_include_recurring=false"))).toBe(true),
-  );
-});
-
 it("orders transactions by movement date before creation time", async () => {
   const transaction = {
     entry_type: "transaction",
@@ -166,7 +143,7 @@ it("orders transactions by movement date before creation time", async () => {
     payment_method: "debit",
     notes: null,
     status: "active",
-    is_recurring: false,
+    counts_toward_budget: true,
     is_payment_component: false,
     payment_component_type: null,
     payment_component_id: null,
@@ -218,7 +195,7 @@ it("orders recent movements by movement date before creation time", async () => 
     category_id: null,
     source: "Cuenta",
     destination: null,
-    is_recurring: false,
+    counts_toward_budget: true,
   };
   vi.stubGlobal(
     "fetch",
@@ -311,38 +288,6 @@ describe("add buttons open their dialog", () => {
     fireEvent.click(await screen.findByRole("button", { name: label }));
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
-});
-
-it("allows selecting a card and its currency for recurring expenses", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      const data = url.endsWith("/api/cards")
-        ? [
-            {
-              id: 1,
-              name: "Visa",
-              currencies: [{ currency: "COP" }, { currency: "USD" }],
-            },
-          ]
-        : [];
-      return new Response(JSON.stringify(data), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }),
-  );
-  renderView(<RecurringPaymentsPanel />);
-  fireEvent.click(await screen.findByRole("button", { name: "Agregar recurrente" }));
-  await waitFor(() =>
-    expect((screen.getByRole("option", { name: "Tarjeta" }) as HTMLOptionElement).disabled).toBe(
-      false,
-    ),
-  );
-  fireEvent.change(screen.getByLabelText("Medio de pago"), { target: { value: "card" } });
-  expect(screen.getByLabelText("Tarjeta")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Moneda"), { target: { value: "USD" } });
-  expect((screen.getByLabelText("Moneda") as HTMLSelectElement).value).toBe("USD");
 });
 
 describe("loan closing", () => {
@@ -706,7 +651,7 @@ describe("transaction source in details", () => {
   });
 
   it("allows editing a card transaction description and category", async () => {
-    mockTransactions([{ ...base, entry_type: "transaction", is_recurring: false }]);
+    mockTransactions([{ ...base, entry_type: "transaction", counts_toward_budget: true }]);
     renderView(<TransactionsView />);
     await screen.findByText("Cena");
     fireEvent.click(screen.getByLabelText("Acciones"));
