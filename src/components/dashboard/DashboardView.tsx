@@ -117,7 +117,6 @@ function SpendingWidget({
 }) {
   const [method, setMethod] = useState<"all" | "debit" | "credit">("all");
   const [source, setSource] = useState("");
-  const [includeRecurring, setIncludeRecurring] = useState(true);
   const accounts = useAccounts();
   const archivedAccounts = useAccounts(true);
   const cards = useCards();
@@ -128,9 +127,8 @@ function SpendingWidget({
     ...(method !== "all" ? { spending_method: method } : {}),
     ...(source.startsWith("account:") ? { spending_account_id: source.slice(8) } : {}),
     ...(source.startsWith("card:") ? { spending_card_id: source.slice(5) } : {}),
-    spending_include_recurring: includeRecurring,
   };
-  const filteredActive = method !== "all" || source !== "" || !includeRecurring;
+  const filteredActive = method !== "all" || source !== "";
   const filtered = useDashboard(params, filteredActive);
   const error =
     accounts.error ??
@@ -175,14 +173,6 @@ function SpendingWidget({
                 </option>
               ))}
           </select>
-        </label>
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={includeRecurring}
-            onChange={(event) => setIncludeRecurring(event.target.checked)}
-          />
-          Incluir transacciones recurrentes
         </label>
       </div>
       <ErrorMessage error={error} />
@@ -344,7 +334,6 @@ export function DashboardView() {
                           <span className="chip">Transferencia</span>
                         )}
                         {item.transaction_type === "payment" && <span className="chip">Pago</span>}
-                        {item.is_recurring && <span className="chip">Recurrente</span>}
                         {item.category_id !== null && (
                           <span className="chip category-chip">
                             {categories.data?.find((category) => category.id === item.category_id)

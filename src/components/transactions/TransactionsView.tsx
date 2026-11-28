@@ -12,7 +12,6 @@ import {
 } from "../common";
 import { useModal } from "../../hooks";
 import type { Transaction } from "../../types";
-import { RecurringPaymentsPanel } from "./RecurringPaymentsPanel";
 import type { TransactionListParams } from "../../resources/transactions";
 import {
   useAccounts,
@@ -45,10 +44,8 @@ export function TransactionsView() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [recurringFilter, setRecurringFilter] = useState("");
   const [dateFromFilter, setDateFromFilter] = useState("");
   const [dateToFilter, setDateToFilter] = useState("");
-  const [tab, setTab] = useState<"transactions" | "recurring">("transactions");
   const filters: TransactionListParams = {
     limit: pageSize,
     offset: page * pageSize,
@@ -62,7 +59,6 @@ export function TransactionsView() {
       ? { card_id: Number(sourceFilter.slice("card:".length)) }
       : {}),
     ...(typeFilter ? { transaction_type: typeFilter } : {}),
-    ...(recurringFilter ? { is_recurring: recurringFilter === "true" } : {}),
   };
   const transactions = useTransactions(filters);
   const accounts = useAccounts();
@@ -89,9 +85,17 @@ export function TransactionsView() {
   const [editKey, setEditKey] = useState<string | null>(null);
   const [editCategoryIds, setEditCategoryIds] = useState<string[]>([]);
   const [editDescription, setEditDescription] = useState("");
-  const [editRecurring, setEditRecurring] = useState(false);
   const detailTransaction = list.find((item) => `${item.entry_type}-${item.id}` === detailKey);
   const editTransaction = list.find((item) => `${item.entry_type}-${item.id}` === editKey);
+
+  function resetFilters() {
+    setCategoryFilter("");
+    setSourceFilter("");
+    setTypeFilter("");
+    setDateFromFilter("");
+    setDateToFilter("");
+    setPage(0);
+  }
 
   function sourceName(item: Transaction): string | null {
     if (item.card_id !== null) {
@@ -212,28 +216,10 @@ export function TransactionsView() {
         <button onClick={addModal.openModal}>Agregar movimiento</button>
       </header>
 
-      <div className="list-tabs" role="tablist" aria-label="Movimientos">
-        <button
-          className={tab === "transactions" ? "active" : ""}
-          onClick={() => setTab("transactions")}
-          role="tab"
-          aria-selected={tab === "transactions"}
-        >
-          Transacciones
-        </button>
-        <button
-          className={tab === "recurring" ? "active" : ""}
-          onClick={() => setTab("recurring")}
-          role="tab"
-          aria-selected={tab === "recurring"}
-        >
-          Recurrentes
-        </button>
+      <div>
       </div>
 
-      {tab === "recurring" ? <RecurringPaymentsPanel /> : null}
-
-      {tab === "transactions" && (
+      {(
         <section className="summary-strip">
           <strong>{list.length} movimientos</strong>
           {Object.entries(totals).map(([currency, amount]) => (
@@ -244,7 +230,7 @@ export function TransactionsView() {
         </section>
       )}
 
-      {tab === "transactions" && (
+      {(
         <section className="card transaction-filters" aria-label="Filtros de movimientos">
           <h3>Filtrar movimientos</h3>
           <div className="filter-grid">
@@ -324,25 +310,14 @@ export function TransactionsView() {
                 <option value="payment">Pago</option>
               </select>
             </label>
-            <label>
-              Recurrencia
-              <select
-                value={recurringFilter}
-                onChange={(event) => {
-                  setRecurringFilter(event.target.value);
-                  setPage(0);
-                }}
-              >
-                <option value="">Todas</option>
-                <option value="true">Recurrentes</option>
-                <option value="false">No recurrentes</option>
-              </select>
-            </label>
           </div>
+          <button className="filter-reset" type="button" onClick={resetFilters}>
+            Restablecer filtros
+          </button>
         </section>
       )}
 
-      {tab === "transactions" && (
+      {(
         <div className="split-grid">
           <Modal
             open={addModal.open}
@@ -573,7 +548,7 @@ export function TransactionsView() {
                       {(item.transaction_type === "payment" || item.is_payment_component) && (
                         <span className="chip">Pago</span>
                       )}
-                      {item.is_recurring && <span className="chip">Recurrente</span>}
+                      {}
                       {item.category_id !== null && (
                         <span className="chip category-chip">
                           {categoryList.find((category) => category.id === item.category_id)
@@ -611,7 +586,6 @@ export function TransactionsView() {
                                   : [item.category_id];
                             setEditCategoryIds(categoryIds.map(String));
                             setEditDescription(item.description ?? "");
-                            setEditRecurring(item.is_recurring);
                             editModal.openModal();
                           }
                         : undefined
@@ -683,7 +657,6 @@ export function TransactionsView() {
                     category_id: Number(editCategoryIds[0]),
                     category_ids: editCategoryIds.map(Number),
                     description: editDescription || null,
-                    is_recurring: editRecurring,
                   },
                 },
                 { onSuccess: () => editModal.closeModal() },
@@ -708,14 +681,6 @@ export function TransactionsView() {
                 value={editDescription}
                 onChange={(event) => setEditDescription(event.target.value)}
               />
-            </label>
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={editRecurring}
-                onChange={(event) => setEditRecurring(event.target.checked)}
-              />
-              Marcar como recurrente
             </label>
             <button disabled={editCategoryIds.length === 0 || updateTransaction.isPending}>
               Guardar cambios
@@ -794,7 +759,6 @@ function TransactionDetails({
         <span>{transaction.entry_type === "transfer" ? "Tipo" : "Categoría"}</span>
         <b>{categoryName ?? "Transferencia entre cuentas"}</b>
       </div>
-      {transaction.is_recurring && <span className="chip">Recurrente</span>}
       {transaction.notes && (
         <>
           <h4>Notas</h4>

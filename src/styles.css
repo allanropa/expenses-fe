@@ -642,6 +642,9 @@ h3 {
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-4);
 }
+.filter-reset {
+  margin-top: var(--space-4);
+}
 .interest-panel {
   display: grid;
   grid-template-columns: minmax(220px, 0.8fr) minmax(420px, 1.2fr);

@@ -284,6 +284,19 @@ it("filters transactions by date range", async () => {
       ),
     ).toBe(true),
   );
+
+  const callsBeforeReset = calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "Restablecer filtros" }));
+
+  expect((screen.getByLabelText("Desde") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText("Hasta") as HTMLInputElement).value).toBe("");
+  await waitFor(() =>
+    expect(
+      calls
+        .slice(callsBeforeReset)
+        .some((url) => url.includes("/api/transactions?limit=20&offset=0")),
+    ).toBe(true),
+  );
 });
 
 describe("add buttons open their dialog", () => {
