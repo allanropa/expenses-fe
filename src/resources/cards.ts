@@ -76,6 +76,7 @@ export type NewCardPurchase = {
   purchase_date: string;
   installments_count: number;
   description: string;
+  counts_toward_budget?: boolean;
 };
 
 export const cardsApi = {

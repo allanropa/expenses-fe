@@ -36,6 +36,7 @@ type FormState = {
   category_ids: string[];
   installments_count: string;
   description: string;
+  counts_toward_budget: boolean;
 };
 
 export function TransactionsView() {
@@ -85,6 +86,7 @@ export function TransactionsView() {
   const [editKey, setEditKey] = useState<string | null>(null);
   const [editCategoryIds, setEditCategoryIds] = useState<string[]>([]);
   const [editDescription, setEditDescription] = useState("");
+  const [editCountsTowardBudget, setEditCountsTowardBudget] = useState(true);
   const detailTransaction = list.find((item) => `${item.entry_type}-${item.id}` === detailKey);
   const editTransaction = list.find((item) => `${item.entry_type}-${item.id}` === editKey);
 
@@ -135,6 +137,7 @@ export function TransactionsView() {
     })(),
     installments_count: "1",
     description: "",
+    counts_toward_budget: true,
   };
   const [draft, setDraft] = useState<FormState | null>(null);
   const form = draft ?? defaults;
@@ -176,6 +179,7 @@ export function TransactionsView() {
             purchase_date: form.transaction_date,
             installments_count: Number(form.installments_count),
             description: form.description,
+            counts_toward_budget: form.counts_toward_budget,
           },
         },
         { onSuccess },
@@ -520,6 +524,16 @@ export function TransactionsView() {
                   }
                 />
               </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={!form.counts_toward_budget}
+                  onChange={(event) =>
+                    setForm({ ...form, counts_toward_budget: !event.target.checked })
+                  }
+                />
+                No contar para presupuesto
+              </label>
 
               <button>Guardar movimiento</button>
             </form>
@@ -586,6 +600,7 @@ export function TransactionsView() {
                                   : [item.category_id];
                             setEditCategoryIds(categoryIds.map(String));
                             setEditDescription(item.description ?? "");
+                            setEditCountsTowardBudget(item.counts_toward_budget);
                             editModal.openModal();
                           }
                         : undefined
@@ -657,6 +672,7 @@ export function TransactionsView() {
                     category_id: Number(editCategoryIds[0]),
                     category_ids: editCategoryIds.map(Number),
                     description: editDescription || null,
+                    counts_toward_budget: editCountsTowardBudget,
                   },
                 },
                 { onSuccess: () => editModal.closeModal() },
@@ -681,6 +697,14 @@ export function TransactionsView() {
                 value={editDescription}
                 onChange={(event) => setEditDescription(event.target.value)}
               />
+            </label>
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={!editCountsTowardBudget}
+                onChange={(event) => setEditCountsTowardBudget(!event.target.checked)}
+              />
+              No contar para presupuesto
             </label>
             <button disabled={editCategoryIds.length === 0 || updateTransaction.isPending}>
               Guardar cambios
