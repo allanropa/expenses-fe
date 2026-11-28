@@ -91,6 +91,10 @@ function SpendingByCategory({
               <strong>{currency}</strong>
             </div>
             <div className="category-legend">
+              <div className="row">
+                <span>Total {currency}</span>
+                <b>{money(total, currency)}</b>
+              </div>
               {entries.map((entry, index) => (
                 <div className="category-legend-row" key={entry.category_name}>
                   <span className={`chart-dot chart-dot-${index % 6}`} />

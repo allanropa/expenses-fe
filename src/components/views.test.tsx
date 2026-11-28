@@ -113,6 +113,7 @@ it("filters the spending chart without changing the dashboard totals", async () 
   expect(
     screen.getByRole("img", { name: "Gastos por categoría en COP" }).querySelector("circle"),
   ).toBeTruthy();
+  expect(screen.getByText("Total COP").parentElement?.textContent).toContain("30");
   fireEvent.change(screen.getByLabelText("Medio de pago"), { target: { value: "debit" } });
   fireEvent.change(screen.getByLabelText("Cuenta o tarjeta"), { target: { value: "account:3" } });
   await waitFor(() =>
@@ -123,6 +124,9 @@ it("filters the spending chart without changing the dashboard totals", async () 
     ).toBe(true),
   );
   expect(screen.queryByRole("option", { name: "Tarjeta: Visa" })).toBeNull();
+  await waitFor(() =>
+    expect(screen.getByText("Total COP").parentElement?.textContent).toContain("10"),
+  );
   expect(screen.getByText("Consumo del periodo").parentElement?.textContent).toContain("30");
 });
 
