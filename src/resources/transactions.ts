@@ -12,6 +12,7 @@ export type NewTransaction = {
   description?: string | null;
   notes?: string | null;
   counts_toward_budget?: boolean;
+  is_recurring?: boolean;
 };
 
 export type TransactionUpdate = Partial<NewTransaction>;
@@ -25,6 +26,7 @@ export type TransactionListParams = {
   category_id?: number;
   search?: string;
   counts_toward_budget?: boolean;
+  is_recurring?: boolean;
   limit?: number;
   offset?: number;
 };

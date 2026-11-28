@@ -43,6 +43,7 @@ export type Transaction = {
   notes: string | null;
   status: string;
   counts_toward_budget: boolean;
+  is_recurring: boolean;
   is_payment_component: boolean;
   payment_component_type: string | null;
   payment_component_id: number | null;

@@ -117,6 +117,7 @@ function SpendingWidget({
 }) {
   const [method, setMethod] = useState<"all" | "debit" | "credit">("all");
   const [source, setSource] = useState("");
+  const [budgetFilter, setBudgetFilter] = useState("");
   const accounts = useAccounts();
   const archivedAccounts = useAccounts(true);
   const cards = useCards();
@@ -127,8 +128,9 @@ function SpendingWidget({
     ...(method !== "all" ? { spending_method: method } : {}),
     ...(source.startsWith("account:") ? { spending_account_id: source.slice(8) } : {}),
     ...(source.startsWith("card:") ? { spending_card_id: source.slice(5) } : {}),
+    ...(budgetFilter ? { spending_counts_toward_budget: budgetFilter === "true" } : {}),
   };
-  const filteredActive = method !== "all" || source !== "";
+  const filteredActive = method !== "all" || source !== "" || budgetFilter !== "";
   const filtered = useDashboard(params, filteredActive);
   const error =
     accounts.error ??
@@ -172,6 +174,14 @@ function SpendingWidget({
                   {card.is_archived ? " (archivada)" : ""}
                 </option>
               ))}
+          </select>
+        </label>
+        <label>
+          Presupuesto
+          <select value={budgetFilter} onChange={(event) => setBudgetFilter(event.target.value)}>
+            <option value="">Todos</option>
+            <option value="true">Cuenta para presupuesto</option>
+            <option value="false">No cuenta para presupuesto</option>
           </select>
         </label>
       </div>
