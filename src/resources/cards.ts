@@ -77,7 +77,6 @@ export type NewCardPurchase = {
   installments_count: number;
   description: string;
   counts_toward_budget?: boolean;
-  is_recurring?: boolean;
 };
 
 export const cardsApi = {
