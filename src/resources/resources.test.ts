@@ -40,6 +40,15 @@ function headers(call: Call): Headers {
 }
 
 describe("resource modules send the same requests as the views did", () => {
+  it("requests the dashboard with its filters", async () => {
+    await dashboardApi.get({ date_from: "2026-01-01", spending_counts_toward_budget: false });
+    const call = only();
+    expect(call.url).toMatch(
+      /\/api\/dashboard\?date_from=2026-01-01&spending_counts_toward_budget=false$/,
+    );
+    expect(call.init.method ?? "GET").toBe("GET");
+  });
+
   it("creates an account with the CSRF token and a JSON body", async () => {
     await accountsApi.create("tok", {
       name: "Caja",

@@ -13,6 +13,7 @@ import type { RecurringPayment } from "../../types";
 import { money, toISODateString } from "../../utils/formatters";
 import { ErrorMessage, Modal, MoneyInput } from "../common";
 import type { RecurringPaymentInput } from "../../resources/recurring";
+import { recurringTotals } from "./recurringTotals";
 
 type FormState = RecurringPaymentInput;
 
@@ -47,6 +48,7 @@ export function RecurringPaymentsPanel() {
   const accountList = accounts.data ?? [];
   const cardList = cards.data ?? [];
   const categoryList = categories.data ?? [];
+  const totals = recurringTotals(recurring.data ?? []);
   const form = draft ?? emptyForm(accountList[0]?.id ? String(accountList[0].id) : "");
   const selectedAccountId =
     form.transaction_type === "expense" ? form.source_account_id : form.destination_account_id;
@@ -123,6 +125,21 @@ export function RecurringPaymentsPanel() {
         <button onClick={openCreate}>Agregar recurrente</button>
       </div>
       <ErrorMessage error={recurring.error ?? accounts.error ?? cards.error ?? categories.error} />
+      {totals.length > 0 && (
+        <div aria-label="Totales recurrentes">
+          <p className="muted">
+            Totales mensuales por moneda; no representan movimientos realizados.
+          </p>
+          {totals.map((total) => (
+            <section className="summary-strip" key={total.currency}>
+              <strong>Mensual · {total.currency}</strong>
+              <span>Ingresos: {money(total.income, total.currency)}</span>
+              <span>Gastos: {money(total.expense, total.currency)}</span>
+              <span>Balance: {money(total.net, total.currency)}</span>
+            </section>
+          ))}
+        </div>
+      )}
       {recurring.isPending ? (
         <p className="muted">Cargando pagos recurrentes...</p>
       ) : (recurring.data ?? []).length === 0 ? (
