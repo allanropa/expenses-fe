@@ -65,7 +65,7 @@ function CardPaymentPanel({ cardId, onDone }: { cardId: number; onDone: () => vo
   const sourceAmount =
     isMultiCurrency && rate ? multiplyAmount(totalPaid, rate, sourceDecimals) : "";
   const totalSource = sourceAmount || totalPaid;
-  const capitalExceedsDebt = isPositiveAmount(sumAmounts([totalPaid, `-${debt}`]));
+  const capitalExceedsDebt = isPositiveAmount(sumAmounts([abonoTotal, `-${debt}`]));
   const accountExceedsBalance = Boolean(
     selectedAccount &&
     isPositiveAmount(sumAmounts([totalSource, `-${selectedAccount.current_balance}`])),
