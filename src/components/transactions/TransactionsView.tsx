@@ -90,6 +90,7 @@ export function TransactionsView() {
   const [editKey, setEditKey] = useState<string | null>(null);
   const [editCategoryIds, setEditCategoryIds] = useState<string[]>([]);
   const [editDescription, setEditDescription] = useState("");
+  const [editDate, setEditDate] = useState("");
   const [editCountsTowardBudget, setEditCountsTowardBudget] = useState(true);
   const detailTransaction = list.find((item) => `${item.entry_type}-${item.id}` === detailKey);
   const editTransaction = list.find((item) => `${item.entry_type}-${item.id}` === editKey);
@@ -227,8 +228,16 @@ export function TransactionsView() {
       </header>
 
       <div className="list-tabs" role="tablist" aria-label="Movimientos">
-        <button role="tab" aria-selected={tab === "transactions"} onClick={() => setTab("transactions")}>Transacciones</button>
-        <button role="tab" aria-selected={tab === "recurring"} onClick={() => setTab("recurring")}>Recurrentes</button>
+        <button
+          role="tab"
+          aria-selected={tab === "transactions"}
+          onClick={() => setTab("transactions")}
+        >
+          Transacciones
+        </button>
+        <button role="tab" aria-selected={tab === "recurring"} onClick={() => setTab("recurring")}>
+          Recurrentes
+        </button>
       </div>
       {tab === "recurring" && <RecurringPaymentsPanel />}
 
@@ -288,7 +297,13 @@ export function TransactionsView() {
             </label>
             <label>
               Presupuesto
-              <select value={budgetFilter} onChange={(event) => { setBudgetFilter(event.target.value); setPage(0); }}>
+              <select
+                value={budgetFilter}
+                onChange={(event) => {
+                  setBudgetFilter(event.target.value);
+                  setPage(0);
+                }}
+              >
                 <option value="">Todos</option>
                 <option value="true">Cuenta para presupuesto</option>
                 <option value="false">No cuenta para presupuesto</option>
@@ -605,7 +620,7 @@ export function TransactionsView() {
                       detailModal.openModal();
                     }}
                     onEdit={
-                      item.entry_type === "transaction" && item.transaction_type !== "payment"
+                      item.entry_type === "transaction"
                         ? () => {
                             setEditKey(`${item.entry_type}-${item.id}`);
                             const categoryIds =
@@ -616,7 +631,9 @@ export function TransactionsView() {
                                   : [item.category_id];
                             setEditCategoryIds(categoryIds.map(String));
                             setEditDescription(item.description ?? "");
+                            setEditDate(item.transaction_date);
                             setEditCountsTowardBudget(item.counts_toward_budget);
+                            updateTransaction.reset();
                             editModal.openModal();
                           }
                         : undefined
@@ -675,7 +692,39 @@ export function TransactionsView() {
       </Modal>
       <Modal open={editModal.open} title="Editar movimiento" onClose={() => editModal.closeModal()}>
         <ErrorMessage error={updateTransaction.error} />
-        {editTransaction && (
+        {editTransaction && editTransaction.credit_purchase_id === null && (
+          <form
+            className="stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateTransaction.mutate(
+                { id: editTransaction.id, body: { transaction_date: editDate } },
+                { onSuccess: () => editModal.closeModal() },
+              );
+            }}
+          >
+            <label>
+              Fecha del movimiento
+              <input
+                required
+                type="date"
+                value={editDate}
+                onChange={(event) => setEditDate(event.target.value)}
+              />
+            </label>
+            <p className="muted">
+              Cambiar esta fecha no modifica el pago ni otros movimientos asociados.
+            </p>
+            <button
+              disabled={
+                updateTransaction.isPending || editDate === editTransaction.transaction_date
+              }
+            >
+              Guardar fecha
+            </button>
+          </form>
+        )}
+        {editTransaction && editTransaction.transaction_type !== "payment" && (
           <form
             className="stack"
             onSubmit={(event) => {

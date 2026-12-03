@@ -395,7 +395,7 @@ export function useUpdateTransaction() {
   return useWrite(
     (csrf, vars: { id: number; body: TransactionUpdate }) =>
       transactionsApi.update(csrf, vars.id, vars.body),
-    [keys.transactions, keys.accounts, keys.cards, keys.dashboard],
+    [keys.transactions, keys.accounts, keys.cards, keys.budgets, keys.dashboard],
   );
 }
 
